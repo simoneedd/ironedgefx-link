@@ -19,28 +19,20 @@
   var inApp = tiktok || meta || /Snapchat|LinkedInApp|Line\//.test(ua);
   var forceGuide = /[?&]guida=1(&|$)/.test(location.search);
 
-  var root = document.documentElement;
-  root.classList.add(android && !tiktok ? "dots-v" : "dots-h"); // Android Instagram/Facebook usano ⋮, gli altri ⋯
-  function showGuide() { root.classList.add("guide"); }
+  // Android Instagram/Facebook usano ⋮, iPhone e TikTok ⋯
+  document.documentElement.classList.add(android && !tiktok ? "dots-v" : "dots-h");
 
-  // Esposti per i test e per il pulsante
-  window.IE = { LINK: LINK, tgPath: tgPath };
-
+  // La guida è sempre visibile (come taap). In più, dove si può, si prova ad aprire Telegram da soli.
   if (forceGuide || tiktok) {
-    showGuide(); // TikTok blocca l'apertura diretta delle app: guida subito
+    // solo guida: TikTok blocca l'apertura diretta delle app
   } else if (inApp && ios) {
     location.href = "tg://" + tgPath(LINK);
-    setTimeout(function () { if (!document.hidden) showGuide(); }, 1500);
   } else if (inApp && android) {
     location.href = "intent://" + tgPath(LINK) + "#Intent;scheme=tg;package=org.telegram.messenger;end";
-    setTimeout(function () { if (!document.hidden) showGuide(); }, 1500);
   } else {
     // Browser esterno: t.me apre l'app. Un solo redirect verso un altro dominio: nessun loop possibile.
     location.replace(LINK);
-    setTimeout(showGuide, 2500); // se la navigazione non parte, resta la pagina con il pulsante
   }
-  // Tornando indietro dalla cache del browser non ripetere il redirect: mostra la pagina
-  addEventListener("pageshow", function (e) { if (e.persisted) showGuide(); });
 
   document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("go").href = LINK;
